@@ -42,8 +42,14 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Download and install Trunk binary
-        run: wget -qO- https://github.com/thedodd/trunk/releases/latest/download/trunk-x86_64-unknown-linux-gnu.tar.gz | tar -xzf-
         working-directory: kwocs
+        run: wget -qO- https://github.com/thedodd/trunk/releases/latest/download/trunk-x86_64-unknown-linux-gnu.tar.gz | tar -xzf-
+
+      - name: Create .env file'
+        working-directory: kwocs
+        run: |
+          touch .env
+          echo GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }} >> .env
 
       - name: Build # build
         # Environment $public_url resolves to the github project page.
@@ -52,8 +58,8 @@ jobs:
         # this is necessary for github pages where the site is deployed to username.github.io/repo_name and all files must be requested
         # relatively as eframe_template/favicon.ico. if we skip public-url option, the href paths will instead request username.github.io/favicon.ico which
         # will obviously return error 404 not found.
-        run: ./trunk build --release --public-url $public_url
         working-directory: kwocs
+        run: ./trunk build --release --public-url $public_url
         env:
           public_url: "https://${{ github.repository_owner }}.github.io/"
 
